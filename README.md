@@ -1,5 +1,9 @@
 # AI Shorts & Clips Creator (real backend)
 
+> **[Open the live app ->](https://ai-shorts-creator-three.vercel.app)**
+>
+> Free to use, no signup. This repo is the source; the deployment runs on Vercel's free tier.
+
 Paste a YouTube URL → get a **real transcript**, **viral-moment picks**, and
 **downloadable SRT/VTT captions** for each moment (usable in CapCut/Premiere).
 Trimmed MP4 downloads work only when `ffmpeg` is installed.
