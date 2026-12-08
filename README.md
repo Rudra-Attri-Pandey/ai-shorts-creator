@@ -1,5 +1,7 @@
 # AI Shorts & Clips Creator (real backend)
 
+[![CI](https://github.com/Rudra-Attri-Pandey/ai-shorts-creator/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Rudra-Attri-Pandey/ai-shorts-creator/actions/workflows/ci.yml)
+
 **AI-assisted video analysis for viral moment discovery, timestamped clip suggestions, and SRT/VTT subtitle exports.**
 
 > **[Open the live app →](https://ai-shorts-creator-three.vercel.app)**
