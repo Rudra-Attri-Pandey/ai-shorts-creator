@@ -1,33 +1,12 @@
-# Shorts Creator — Skill: Viral Moment Extraction & Clip Caption Export
+# ai-shorts-creator — Application guide
 
-## What this skill does
-Shorts Creator finds the strongest viral moments inside long videos and exports clip captions (SRT/VTT) usable in CapCut/Premiere. Includes trimmed MP4 downloads when ffmpeg is installed.
+Extract available YouTube captions using Python caption tools; optional Gemini moment suggestions and SRT/VTT exports. Local MP4 trimming requires ffmpeg. See README for Python dependencies.
 
-## Capabilities
-- **YouTube URL ingestion** — Paste any YouTube URL for analysis
-- **Real transcript extraction** — Fetches actual video captions
-- **Viral moment detection** — AI identifies high-engagement clip segments
-- **SRT/VTT caption export** — Download captions for video editing tools
-- **Trimmed MP4 downloads** — When ffmpeg is installed locally
+## Local usage
 
-## How to invoke
 ```bash
-git clone https://github.com/Rudra-Attri-Pandey/ai-shorts-creator.git
-cd ai-shorts-creator
 npm install
-npm run dev
-# Open http://localhost:3005
-
-# Live app: https://ai-shorts-creator-three.vercel.app
+npm start
 ```
 
-## Input/Output
-- **Input:** YouTube URL
-- **Output:** Viral moment timestamps, SRT/VTT captions, optional trimmed MP4
-
-## Stack
-- Express.js backend + static frontend
-- NVIDIA Nemotron 3 Ultra 550B
-
-## License
-MIT License 2026 — VoidReformer
+Default port: 3016. Consult the README and environment example for configuration. Express.js backend. Existing package manifest declares ISC; licensing terms are unchanged.
