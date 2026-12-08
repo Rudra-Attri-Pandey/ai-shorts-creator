@@ -1,6 +1,6 @@
 # AI Shorts & Clips Creator (real backend)
 
-**Discover high-potential moments in long-form videos and accelerate short-form content creation with timestamped clip suggestions and exportable SRT/VTT captions.**
+**AI-assisted video analysis for viral moment discovery, timestamped clip suggestions, and SRT/VTT subtitle exports.**
 
 > **[Open the live app →](https://ai-shorts-creator-three.vercel.app)**
 >
