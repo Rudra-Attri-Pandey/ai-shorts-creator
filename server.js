@@ -34,6 +34,13 @@ try {
 } catch { FFMPEG = false; }
 
 const app = express();
+
+// API responses may contain user-provided data; prevent HTTP cache retention.
+app.use('/api', (_req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
+  next();
+});
+
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 
