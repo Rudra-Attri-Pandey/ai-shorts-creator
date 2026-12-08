@@ -1,5 +1,7 @@
 # AI Shorts & Clips Creator (real backend)
 
+**Discover high-potential moments in long-form videos and accelerate short-form content creation with timestamped clip suggestions and exportable SRT/VTT captions.**
+
 > **[Open the live app →](https://ai-shorts-creator-three.vercel.app)**
 >
 > Free to use, no signup. This repo is the source; the deployment runs on Vercel's free tier.
