@@ -33,6 +33,24 @@ Optional AI picks — copy `.env.example` to `.env` and set a key
 GEMINI_API_KEY=your-key-here
 ```
 
+---
+
+## Working on this repo (humans and agents)
+
+This repo is a room: take one task from the board, finish it, and leave the
+journal entry that helps the next worker.
+
+- [`AGENTS.md`](AGENTS.md) - rules, layout and commands
+- [`SKILL.md`](SKILL.md) - task-level API and usage guide
+- [`ROOM.md`](ROOM.md) - current state, board and claim protocol
+- [`docs/JOURNAL.md`](docs/JOURNAL.md) - append-only visit history
+
+Verify a change with `node --test test/api.test.cjs`. Claude Code and Gemini
+CLI/Antigravity load `CLAUDE.md` and `GEMINI.md`; other agents can start from
+`llms.txt`.
+
+---
+
 ## API
 
 - `GET /api/health` → `{ ok, mode, ai, ffmpeg, simulated:false }`
