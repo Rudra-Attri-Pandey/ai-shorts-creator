@@ -66,7 +66,7 @@ app.use(cors({
     return cb(new Error('CORS origin not allowed'));
   },
 }));
-app.use(express.json({ limit: '10kb' }));
+app.use(express.json({ limit: '96kb' }));
 app.use('/api/', rateLimit({ windowMs: 15 * 60 * 1000, max: 60, standardHeaders: 'draft-7' }));
 
 // Sensitive-file guard: never expose secrets or server internals.
@@ -428,7 +428,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.post('/api/extract', async (req, res) => {
-  const { url } = req.body || {};
+  const { url, captionsVtt } = req.body || {};
   if (typeof url !== 'string' || !url.trim()) {
     return res.status(400).json({ error: 'Missing "url" string in request body.' });
   }
@@ -442,18 +442,28 @@ app.post('/api/extract', async (req, res) => {
     });
   }
 
-  const tr = await getTranscript(videoId);
+  const uploaded = captionsVtt !== undefined;
+  if (uploaded && (typeof captionsVtt !== 'string' || Buffer.byteLength(captionsVtt, 'utf8') > 65536)) {
+    return res.status(400).json({ error: 'Provide a WebVTT caption file no larger than 64 KB.' });
+  }
+  const suppliedSegments = uploaded && /^\uFEFF?WEBVTT(?:[ \t][^\r\n]*)?\r?\n/.test(captionsVtt)
+    ? parseVtt(captionsVtt).slice(0, 2000)
+    : [];
+  if (uploaded && !suppliedSegments.length) {
+    return res.status(422).json({ error: 'The WebVTT file has no readable caption cues.' });
+  }
+  const tr = uploaded ? { ok: true, via: 'uploaded-webvtt', segments: suppliedSegments } : await getTranscript(videoId);
   if (!tr.ok || !tr.segments.length) {
     return res.status(422).json({
-      error: 'No transcript or captions found for this video. The video may have captions disabled, be private/age-restricted, or be unavailable. No moments were generated.',
+      error: 'No transcript or captions found for this video. The video may have captions disabled, be private/age-restricted, or be unavailable. No moments were generated. Try a WebVTT file if you have one.',
       videoId,
     });
   }
   const segments = tr.segments;
   const duration = videoDuration(segments);
-  const [title] = await Promise.all([fetchTitle(videoId)]);
+  const title = uploaded ? 'Uploaded WebVTT captions' : await fetchTitle(videoId);
 
-  if (AI_MODE) {
+  if (AI_MODE && !uploaded) {
     try {
       const moments = await callGeminiMoments(segments, duration);
       return res.json({
@@ -470,11 +480,16 @@ app.post('/api/extract', async (req, res) => {
       });
     }
   }
+  const moments = excerptWindows(segments).map((moment) => {
+    if (!uploaded) return moment;
+    const cues = sliceCues(segments, moment.start, moment.end);
+    return { ...moment, srt: buildSrt(cues), vtt: buildVtt(cues) };
+  });
   return res.json({
     videoId, title, duration, mode: 'transcript-only', ai: false, simulated: false,
     transcriptVia: tr.via, segmentCount: segments.length, segments,
-    moments: excerptWindows(segments),
-    notice: 'Transcript only — add GEMINI_API_KEY for AI virality picks with scores.',
+    moments,
+    notice: uploaded ? 'Using your WebVTT captions.' : 'Transcript only — add GEMINI_API_KEY for AI virality picks with scores.',
   });
 });
 
