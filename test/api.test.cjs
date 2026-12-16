@@ -22,13 +22,15 @@ test('health and invalid API request', async () => {
     assert.equal(invalid.status,400);
     assert.ok((await invalid.json()).error);
     const invalidUrl=await post({url:'not-a-video-url'}); assert.equal(invalidUrl.status,400);
-    const vtt = 'WEBVTT\n\n00:00:01.000 --> 00:00:04.000\nSynthetic launch test captions.\n';
+    const vtt = 'WEBVTT\n\n00:00:01.250 --> 00:00:04.750\nSynthetic launch test captions.\n';
     const provided = await post({ url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', captionsVtt: vtt });
     assert.equal(provided.status, 200);
     const output = await provided.json();
     assert.equal(output.transcriptVia, 'uploaded-webvtt');
     assert.equal(output.segments[0].text, 'Synthetic launch test captions.');
     assert.equal(output.ai, false);
+    assert.equal(output.segments[0].start, 1.25);
+    assert.equal(output.segments[0].dur, 3.5);
     const invalidVtt = await post({ url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', captionsVtt: 'plain text' });
     assert.equal(invalidVtt.status, 422);
     assert.match(output.moments[0].vtt, /WEBVTT/);
