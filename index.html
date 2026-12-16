@@ -55,11 +55,8 @@
             </div>
             <div id="notice" class="notice hidden" role="status"></div>
             <div class="divider">or</div>
-            <div class="file-uploader" id="uploader" role="button" tabindex="0" title="File upload is not supported in v1">
-              <span class="upload-icon">📤</span>
-              <p>File upload not supported in v1 — paste a YouTube URL</p>
-              <span class="upload-lbl-sub">No file is uploaded; URL extraction only</span>
-            </div>
+            <div class="form-group"><label for="captions-vtt">Optional WebVTT caption file (up to 64 KB)</label>
+          <input id="captions-vtt" type="file" accept=".vtt,text/vtt"></div>
             <button id="extract-btn" class="btn primary">Extract Viral Clips</button>
           </section>
 

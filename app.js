@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   const extractBtn = document.getElementById('extract-btn');
   const urlInput = document.getElementById('video-url');
-  const uploader = document.getElementById('uploader');
+
   const clipsPanel = document.getElementById('clips-panel');
   const clipsGrid = document.getElementById('clips-grid');
   const clipsHeading = document.getElementById('clips-heading');
@@ -118,6 +118,14 @@ document.addEventListener('DOMContentLoaded', () => {
       card.classList.add('clip-card');
       const badge = badgeFor(m, i);
       const style = m.caption_style || 'tiktok';
+      const captionLinks = ['srt', 'vtt'].map((format) => {
+        const contents = m[format];
+        const params = new URLSearchParams({ videoId: data.videoId, start: m.start, end: m.end, format });
+        const href = typeof contents === 'string'
+          ? 'data:text/plain;charset=utf-8,' + encodeURIComponent(contents)
+          : '/api/captions?' + params.toString();
+        return `<a class="btn small ghost" href="${escapeHtml(href)}" download="captions.${format}">↓ ${format.toUpperCase()}</a>`;
+      }).join('');
       card.innerHTML = `
         <div class="clip-header">
           <span class="clip-score">${escapeHtml(badge)}</span>
@@ -128,8 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <p class="clip-style">Caption preset: ${escapeHtml(style)}</p>
         <div class="moment-actions">
           <button type="button" class="btn small preview-btn">Preview</button>
-          <a class="btn small ghost" href="/api/captions?videoId=${encodeURIComponent(data.videoId)}&start=${escapeHtml(m.start)}&end=${escapeHtml(m.end)}&format=srt" download>↓ SRT</a>
-          <a class="btn small ghost" href="/api/captions?videoId=${encodeURIComponent(data.videoId)}&start=${escapeHtml(m.start)}&end=${escapeHtml(m.end)}&format=vtt" download>↓ VTT</a>
+          ${captionLinks}
         </div>
       `;
       const activate = () => {
@@ -169,10 +176,16 @@ document.addEventListener('DOMContentLoaded', () => {
     extractBtn.disabled = true;
     extractBtn.textContent = 'Fetching transcript…';
     try {
+      const captionFile = document.getElementById('captions-vtt').files[0];
+      if (captionFile && captionFile.size > 65536) {
+        showNotice('Choose a WebVTT file no larger than 64 KB.');
+        return;
+      }
+      const captionsVtt = captionFile ? await captionFile.text() : undefined;
       const r = await fetch('/api/extract', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url }),
+        body: JSON.stringify({ url, captionsVtt }),
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) {
@@ -191,17 +204,6 @@ document.addEventListener('DOMContentLoaded', () => {
     } finally {
       extractBtn.disabled = false;
       extractBtn.textContent = 'Extract Viral Clips';
-    }
-  });
-
-  // v1 supports YouTube URLs only — say so honestly, fake nothing.
-  uploader.addEventListener('click', () => {
-    showNotice('File upload is not supported in v1 — paste a YouTube URL above instead. No file was uploaded.');
-  });
-  uploader.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Enter' || ev.key === ' ') {
-      ev.preventDefault();
-      showNotice('File upload is not supported in v1 — paste a YouTube URL above instead. No file was uploaded.');
     }
   });
 
