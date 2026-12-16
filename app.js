@@ -102,6 +102,12 @@ document.addEventListener('DOMContentLoaded', () => {
     return '📝 unscored excerpt';
   }
 
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (character) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[character]));
+  }
+
   function renderMoments(data) {
     clipsGrid.innerHTML = '';
     clipsHeading.textContent = data.ai
@@ -114,16 +120,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const style = m.caption_style || 'tiktok';
       card.innerHTML = `
         <div class="clip-header">
-          <span class="clip-score">${badge}</span>
+          <span class="clip-score">${escapeHtml(badge)}</span>
           <span class="clip-time">${fmtClock(m.start)} - ${fmtClock(m.end)}</span>
         </div>
-        <h4>${m.hook || 'Untitled moment'}</h4>
-        <p class="clip-transcript">"${m.why || m.excerpt || ''}"</p>
-        <p class="clip-style">Caption preset: ${style}</p>
+        <h4>${escapeHtml(m.hook || 'Untitled moment')}</h4>
+        <p class="clip-transcript">"${escapeHtml(m.why || m.excerpt || '')}"</p>
+        <p class="clip-style">Caption preset: ${escapeHtml(style)}</p>
         <div class="moment-actions">
           <button type="button" class="btn small preview-btn">Preview</button>
-          <a class="btn small ghost" href="/api/captions?videoId=${encodeURIComponent(data.videoId)}&start=${m.start}&end=${m.end}&format=srt" download>↓ SRT</a>
-          <a class="btn small ghost" href="/api/captions?videoId=${encodeURIComponent(data.videoId)}&start=${m.start}&end=${m.end}&format=vtt" download>↓ VTT</a>
+          <a class="btn small ghost" href="/api/captions?videoId=${encodeURIComponent(data.videoId)}&start=${escapeHtml(m.start)}&end=${escapeHtml(m.end)}&format=srt" download>↓ SRT</a>
+          <a class="btn small ghost" href="/api/captions?videoId=${encodeURIComponent(data.videoId)}&start=${escapeHtml(m.start)}&end=${escapeHtml(m.end)}&format=vtt" download>↓ VTT</a>
         </div>
       `;
       const activate = () => {
