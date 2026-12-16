@@ -221,7 +221,7 @@ function fetchTranscriptPython(videoId) {
   });
 }
 
-function parseVtt(vtt) {
+function parseVtt(vtt, preserveCueTiming = false) {
   const segs = [];
   const blocks = vtt.replace(/\r/g, '').split(/\n\s*\n/);
   const ts = /(\d+:)?(\d+):(\d+)\.(\d+)\s*-->\s*(\d+:)?(\d+):(\d+)\.(\d+)/;
@@ -236,9 +236,19 @@ function parseVtt(vtt) {
       .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ')
       .replace(/\s+/g, ' ').trim();
     if (!text) continue;
+    const start = toSec(m[1], m[2], m[3]);
+    if (preserveCueTiming) {
+      const exactStart = start + Number(`0.${m[4]}`);
+      const exactEnd = toSec(m[5], m[6], m[7]) + Number(`0.${m[8]}`);
+      if (Number.isFinite(exactStart) && Number.isFinite(exactEnd) && exactEnd > exactStart) {
+        segs.push({ start: exactStart, dur: exactEnd - exactStart, text });
+      }
+      continue;
+    }
     if (segs.length && segs[segs.length - 1].text === text) continue; // dedupe repeats
-    segs.push({ start: toSec(m[1], m[2], m[3]), dur: 0, text });
+    segs.push({ start, dur: 0, text });
   }
+  if (preserveCueTiming) return segs.sort((a, b) => a.start - b.start);
   for (let i = 0; i < segs.length; i++) {
     segs[i].dur = i + 1 < segs.length
       ? Math.max(1, Math.round((segs[i + 1].start - segs[i].start) * 10) / 10) : 4;
@@ -447,7 +457,7 @@ app.post('/api/extract', async (req, res) => {
     return res.status(400).json({ error: 'Provide a WebVTT caption file no larger than 64 KB.' });
   }
   const suppliedSegments = uploaded && /^\uFEFF?WEBVTT(?:[ \t][^\r\n]*)?\r?\n/.test(captionsVtt)
-    ? parseVtt(captionsVtt).slice(0, 2000)
+    ? parseVtt(captionsVtt, true).slice(0, 2000)
     : [];
   if (uploaded && !suppliedSegments.length) {
     return res.status(422).json({ error: 'The WebVTT file has no readable caption cues.' });
