@@ -1,6 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
+process.env.CORS_ORIGINS = 'https://allowed.example';
 for (const key of ['SUPABASE_URL','SUPABASE_SERVICE_ROLE_KEY','OMNIROUTE_API_KEY','GEMINI_API_KEY','SLACK_WEBHOOK_URL']) delete process.env[key];
 test('health and invalid API request', async () => {
   const app = require('../server');
@@ -35,5 +36,43 @@ test('health and invalid API request', async () => {
     assert.equal(invalidVtt.status, 422);
     assert.match(output.moments[0].vtt, /WEBVTT/);
     assert.match(output.moments[0].srt, /Synthetic launch test captions/);
+  } finally { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); }
+});
+
+test('CORS rejects disallowed origins without permissive headers and allows same-origin / allowlisted', async () => {
+  const app = require('../server');
+  const server = app.listen(0, '127.0.0.1');
+  try {
+    await once(server, 'listening');
+    const base = 'http://127.0.0.1:' + server.address().port;
+    const post = (origin, body) => fetch(base + '/api/extract', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', Origin: origin },
+      body: JSON.stringify(body),
+    });
+
+    // Disallowed cross-origin write: rejected, no CORS headers, never a 500.
+    const evil = await post('https://evil.example', {});
+    assert.equal(evil.status, 403);
+    assert.equal(evil.headers.get('access-control-allow-origin'), null);
+    assert.equal(evil.headers.get('access-control-allow-credentials'), null);
+
+    // Disallowed preflight: no permissive CORS headers.
+    const pre = await fetch(base + '/api/extract', {
+      method: 'OPTIONS',
+      headers: { Origin: 'https://evil.example', 'Access-Control-Request-Method': 'POST' },
+    });
+    assert.equal(pre.headers.get('access-control-allow-origin'), null);
+    assert.equal(pre.headers.get('access-control-allow-methods'), null);
+
+    // Same-origin browser write (the production failure): reaches validation, not the CORS error.
+    const same = await post(base, {});
+    assert.equal(same.headers.get('access-control-allow-origin'), base);
+    assert.equal(same.status, 400);
+
+    // Explicitly allowlisted origin is allowed and echoed.
+    const allowed = await post('https://allowed.example', {});
+    assert.equal(allowed.headers.get('access-control-allow-origin'), 'https://allowed.example');
+    assert.equal(allowed.status, 400);
   } finally { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); }
 });

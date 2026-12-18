@@ -11,3 +11,7 @@ This application may process video urls and caption processing. Use synthetic da
 
 ## Configuration
 Keep deployment credentials in environment variables, never in source control or client-side code. Use separate test credentials, review third-party access and rotate confirmed exposed secrets. Review dependency audit findings before updating packages.
+
+## CORS and origin handling
+
+`CORS_ORIGINS` is an explicit allowlist for cross-origin browser callers only. Same-origin browser requests are accepted after a same-origin host check against the request `Host` / `X-Forwarded-Host`; no-origin requests (curl, server-to-server) remain allowed. Requests from any other origin receive no CORS headers and state-changing requests are rejected with HTTP 403 before validation or storage. Do not set `CORS_ORIGINS=*`, and do not treat CORS as authentication.
