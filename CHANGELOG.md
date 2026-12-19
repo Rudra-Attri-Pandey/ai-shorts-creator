@@ -13,6 +13,7 @@ Track notable changes under Unreleased until a release is verified and published
 
 ### Fixed
 - CORS: same-origin browser requests are matched against the request host and accepted on any deployment domain; `CORS_ORIGINS` remains an explicit cross-origin allowlist. Disallowed origins receive no permissive CORS headers and their state-changing requests are rejected with `403 {"error":"Cross-origin request rejected."}` instead of HTTP 500. Added regression tests for disallowed, same-origin and allowlisted origins.
+- Mobile layout: constrained the app container, main content, and dashboard grid items with `min-width: 0`, eliminating horizontal overflow at 360/390/768 px. Added a CSS regression test.
 
 
 ### Known limitations

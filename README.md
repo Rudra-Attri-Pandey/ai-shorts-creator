@@ -88,4 +88,5 @@ CLI/Antigravity load `CLAUDE.md` and `GEMINI.md`; other agents can start from
 
 - **Verified locally:** keyless transcript-only extraction (`POST /api/extract`) returns real segments and clip moments from YouTube transcripts; sample export generation; synthetic-data UI flow captured end to end.
 - **Requires key:** Gemini clip/caption features need `GEMINI_API_KEY`; without it the server answers honestly instead of faking AI output.
-- **Known limitations:** mobile layout was observed overflowing at 390 px (under remediation); hosted production verification is pending redeploy.
+- **Fixed in this change:** mobile horizontal overflow at 360/390/768 px across dashboard and results states (grid/flex items constrained with `min-width: 0`; regression test added).
+- **Known limitations:** hosted production verification is pending redeploy; AI clip/caption features require `GEMINI_API_KEY`.
