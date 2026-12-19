@@ -42,6 +42,10 @@ body {
   min-height: 100vh;
 }
 
+.app-container > * {
+  min-width: 0;
+}
+
 /* Sidebar Styling */
 .sidebar {
   background-color: var(--bg-dark);
@@ -142,6 +146,7 @@ body {
   gap: 2rem;
   max-width: 1400px;
   width: 100%;
+  min-width: 0;
   margin: 0 auto;
 }
 
@@ -190,6 +195,10 @@ body {
   display: grid;
   grid-template-columns: 1fr 420px;
   gap: 2rem;
+}
+
+.dashboard-grid > * {
+  min-width: 0;
 }
 
 .left-setup-panel {

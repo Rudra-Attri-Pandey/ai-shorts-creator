@@ -23,7 +23,7 @@ const APP_DIR = __dirname;
 const GEMINI_KEY = (process.env.GEMINI_API_KEY || '').trim();
 const AI_MODE = Boolean(GEMINI_KEY);
 
-const CORS_ORIGINS = (process.env.CORS_ORIGINS || 'http://localhost:3016')
+const CORS_ORIGINS = (process.env.CORS_ORIGINS || '')
   .split(',').map((s) => s.trim()).filter(Boolean);
 
 // --- ffmpeg availability (checked once at boot) -----------------------------
@@ -59,13 +59,42 @@ app.use(helmet({
   },
   crossOriginEmbedderPolicy: false,
 }));
-app.use(cors({
-  origin: (origin, cb) => {
-    if (!origin) return cb(null, true); // same-origin / curl / non-browser
-    if (CORS_ORIGINS.includes(origin)) return cb(null, true);
-    return cb(new Error('CORS origin not allowed'));
-  },
+// Same-origin checks use deployment configuration, never request-supplied
+// Host or X-Forwarded-* headers. Local development uses the actual loopback
+// socket's port; other custom origins require the explicit CORS_ORIGINS list.
+function isSameOrigin(req) {
+  const origin = req.headers.origin;
+  if (!origin) return false;
+  const hosted = Boolean(process.env.VERCEL || process.env.VERCEL_ENV) ||
+    process.env.NODE_ENV === 'production';
+  if (hosted) {
+    const domains = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL];
+    if (process.env.VERCEL_ENV !== 'preview') {
+      domains.push(process.env.VERCEL_PROJECT_PRODUCTION_URL, 'ai-shorts-creator-three.vercel.app');
+    }
+    return domains.some(domain => domain && origin === 'https://' + domain);
+  }
+  const local = req.socket.localAddress;
+  if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(local)) return false;
+  const protocol = req.socket.encrypted ? 'https' : 'http';
+  const port = req.socket.localPort;
+  return ['localhost', '127.0.0.1', '[::1]'].some(host =>
+    origin === new URL(protocol + '://' + host + ':' + port).origin);
+}
+function isAllowedOrigin(req) {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  return isSameOrigin(req) || CORS_ORIGINS.includes(origin);
+}
+app.use(cors((req, cb) => {
+  cb(null, { origin: isAllowedOrigin(req) ? (req.headers.origin || false) : false });
 }));
+// Defense-in-depth: never process a state-changing request from a disallowed origin.
+app.use((req, res, next) => {
+  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next();
+  if (isAllowedOrigin(req)) return next();
+  return res.status(403).json({ error: 'Cross-origin request rejected.' });
+});
 app.use(express.json({ limit: '96kb' }));
 app.use('/api/', rateLimit({ windowMs: 15 * 60 * 1000, max: 60, standardHeaders: 'draft-7' }));
 

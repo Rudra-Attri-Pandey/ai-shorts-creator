@@ -11,3 +11,7 @@ This application may process video urls and caption processing. Use synthetic da
 
 ## Configuration
 Keep deployment credentials in environment variables, never in source control or client-side code. Use separate test credentials, review third-party access and rotate confirmed exposed secrets. Review dependency audit findings before updating packages.
+
+## CORS and origin handling
+
+`CORS_ORIGINS` is an explicit comma-separated allowlist (empty by default). Browser origins are matched exactly against trusted deployment configuration (Vercel deployment and branch URLs, and the configured production domain outside previews), or the local loopback socket in development. Request Host and forwarded headers are not used to grant origin access. Other origins receive no permissive CORS headers and state-changing requests are rejected with HTTP 403. Requests without an Origin header remain allowed; CORS is not authentication. Never configure a wildcard.

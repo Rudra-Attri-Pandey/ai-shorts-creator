@@ -73,3 +73,20 @@ CLI/Antigravity load `CLAUDE.md` and `GEMINI.md`; other agents can start from
   to TikTok/Shorts/Reels, file-upload transcription (v1 is URL-only).
 - Scores are shown **only** when the AI supplies them; transcript mode shows
   "unscored" instead of fake percentages. No mock clips remain in the UI.
+
+---
+
+## Launch readiness check (18 Dec 2026)
+
+- **Live app:** https://ai-shorts-creator-three.vercel.app
+- **Source:** https://github.com/Rudra-Attri-Pandey/ai-shorts-creator
+- **Screenshots:** ![Dashboard](docs/screenshots/dashboard.png)
+
+  _Genuine capture of this app running against synthetic data during the launch audit on 18 Dec 2026; not a mockup. Promotional graphics are stored separately and labeled as promotional._
+- **Tests:** `npm install` then `node --test test/api.test.cjs`. The same command runs in CI on every push.
+- **Deployment status:** the CORS/auth remediation in this branch is **not yet deployed to production**. Local and CI results are local evidence only; hosted verification is pending a redeploy.
+
+- **Verified locally:** keyless transcript-only extraction (`POST /api/extract`) returns real segments and clip moments from YouTube transcripts; sample export generation; synthetic-data UI flow captured end to end.
+- **Requires key:** Gemini clip/caption features need `GEMINI_API_KEY`; without it the server answers honestly instead of faking AI output.
+- **Fixed in this change:** mobile horizontal overflow at 360/390/768 px across dashboard and results states (grid/flex items constrained with `min-width: 0`; regression test added).
+- **Known limitations:** hosted production verification is pending redeploy; AI clip/caption features require `GEMINI_API_KEY`.

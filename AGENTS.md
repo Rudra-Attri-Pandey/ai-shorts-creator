@@ -74,3 +74,8 @@ env, stubs no network and only exercises health plus request validation.
 - `git status` shows no `.env`, logs or `node_modules`
 - The board row is updated in `ROOM.md` and an entry is appended to
   `docs/JOURNAL.md`
+
+## Launch remediation (18 Dec 2026)
+
+- Launch remediation (18 Dec 2026): same-origin browser CORS is accepted on any deployment host; `CORS_ORIGINS` is only a cross-origin allowlist and disallowed state-changing requests get HTTP 403 (not 500). Production verification is pending redeploy. Dashboard screenshot: `docs/screenshots/dashboard.png` (local synthetic capture).
+- Run `node --test test/api.test.cjs` before committing API changes; tests set `CORS_ORIGINS` explicitly for the CORS regression test.
