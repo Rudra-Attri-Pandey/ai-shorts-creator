@@ -43,7 +43,8 @@
         <div class="header-actions">
           <div class="status-badge live" id="engine-status">Checking backend…</div>
         </div>
-      </header>
+        <div id="vr-account" hidden><span role="status"></span> <button type="button" class="btn small">Sign in with Google</button></div>
+    </header>
 
       <div class="dashboard-grid">
         <!-- Left: URL Input & Setup -->
@@ -112,5 +113,6 @@
     </main>
   </div>
   <script src="app.js"></script>
+  <script src="/auth/account.js" defer></script>
 </body>
 </html>

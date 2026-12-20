@@ -9,6 +9,7 @@
 'use strict';
 
 require('dotenv').config();
+const firebaseAuth = require('./firebase-auth');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -105,6 +106,9 @@ app.use((req, res, next) => {
   if (SENSITIVE.test(req.path)) return res.status(404).json({ error: 'Not found' });
   next();
 });
+app.use('/auth/', rateLimit({ windowMs:15*60*1000,max:60,standardHeaders:'draft-7' }));
+app.use((req,res,next)=> /(^|\/)(firebase-auth|firebase-token)\.js$/i.test(req.path) ? res.sendStatus(404) : next());
+firebaseAuth.install(app);
 app.use(express.static(APP_DIR, { dotfiles: 'deny', index: 'index.html' }));
 
 // --- YouTube URL validation --------------------------------------------------
